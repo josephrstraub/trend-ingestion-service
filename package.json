@@ -1,0 +1,25 @@
+{
+  "name": "trend-ingestion-service",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0",
+    "@aws-sdk/client-ssm": "^3.0.0",
+    "@trend-merch/shared": "file:../shared",
+    "google-trends-api": "^4.9.2",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^9.0.0",
+    "vitest": "^1.0.0",
+    "esbuild": "^0.20.0"
+  }
+}

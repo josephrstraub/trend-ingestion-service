@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Trend Ingestion Service - Phase 1 Crawl
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 60
+    MemorySize: 512
+
+Resources:
+  TrendIngestionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: dist/index.handler
+      CodeUri: .
+      Events:
+        IngestionSchedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(3 hours)
+      Environment:
+        Variables:
+          TREND_SIGNALS_TABLE: !Ref TrendSignalsTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TrendSignalsTable
+        - SSMParameterReadPolicy:
+            ParameterName: trend-merch/*
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2022
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '@aws-sdk/*'
+
+  TrendSignalsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${AWS::StackName}-trend-signals'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: signalId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: signalId
+          KeyType: HASH
+      StreamSpecification:
+        StreamViewType: NEW_IMAGE
+
+Outputs:
+  TrendSignalsTableName:
+    Value: !Ref TrendSignalsTable
+    Export:
+      Name: TrendSignalsTableName
+  TrendSignalsTableArn:
+    Value: !GetAtt TrendSignalsTable.Arn
+    Export:
+      Name: TrendSignalsTableArn
+  TrendSignalsStreamArn:
+    Value: !GetAtt TrendSignalsTable.StreamArn
+    Export:
+      Name: TrendSignalsStreamArn
